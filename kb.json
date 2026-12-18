@@ -1,0 +1,74 @@
+[
+ {
+  "id": "KB-01",
+  "title": "Return policy",
+  "text": "You can return most items within 30 days of delivery for a full refund. Items must be in original condition with all accessories and packaging. Opened headphones and earbuds can only be returned if faulty, for hygiene reasons. Start a return from My Orders, choose the item and print the free return label.",
+  "keywords": "return send back exchange unwanted open opened"
+ },
+ {
+  "id": "KB-02",
+  "title": "Refund timing",
+  "text": "Once your return reaches our warehouse we inspect it within 2 business days. Refunds go back to the original payment method and usually appear within 5 to 7 business days after approval. You will get an email when the refund is issued.",
+  "keywords": "refund money back reimbursement how long"
+ },
+ {
+  "id": "KB-03",
+  "title": "Warranty coverage",
+  "text": "All products come with a 12-month Brightwave warranty covering manufacturing defects. Accidental damage, water damage and normal battery wear are not covered. Laptops and TVs also carry the manufacturer's warranty, which may be longer. Keep your order number as proof of purchase.",
+  "keywords": "warranty guarantee broken faulty defect damage covered"
+ },
+ {
+  "id": "KB-04",
+  "title": "How to make a warranty claim",
+  "text": "To make a warranty claim, open My Orders, select the product and choose Report a problem. Describe the fault and attach a photo or short video. Our team replies within 2 business days with a repair, replacement or refund option. Do not send the item before we confirm.",
+  "keywords": "claim broken faulty not working stopped working repair replace"
+ },
+ {
+  "id": "KB-05",
+  "title": "Shipping times and costs",
+  "text": "Standard shipping takes 3 to 5 business days and is free on orders over $50; below that it costs $4.99. Express shipping takes 1 to 2 business days and costs $12.99. Orders placed before 2 pm ship the same business day.",
+  "keywords": "delivery shipping arrive arrival fast express cost postage when"
+ },
+ {
+  "id": "KB-06",
+  "title": "International shipping",
+  "text": "We ship to the United States, Canada, the United Kingdom and the European Union. International orders take 6 to 10 business days. Import duties and taxes may be charged by your country and are paid by the customer on delivery.",
+  "keywords": "international abroad overseas country countries customs duty"
+ },
+ {
+  "id": "KB-07",
+  "title": "Tracking an order",
+  "text": "When your order ships you receive an email with a tracking number. You can also see live tracking in My Orders. If tracking has not updated for 3 business days, contact support and we will open an investigation with the carrier.",
+  "keywords": "track tracking package parcel where order moved stuck late lost delayed"
+ },
+ {
+  "id": "KB-08",
+  "title": "Payment methods",
+  "text": "We accept Visa, Mastercard, American Express, PayPal and Apple Pay. You can also pay in 4 interest-free instalments with our pay-later partner on orders between $100 and $1,500. We never store your full card number.",
+  "keywords": "pay payment card credit paypal apple instalments installments klarna"
+ },
+ {
+  "id": "KB-09",
+  "title": "Charger and laptop compatibility",
+  "text": "Our Brightwave 65W and 100W USB-C chargers work with any laptop, tablet or phone that charges over USB-C Power Delivery. The 65W charger is enough for most ultrabooks; 15-inch and 16-inch performance laptops need the 100W model. They do not work with laptops that use a round barrel or proprietary connector.",
+  "keywords": "charger charging laptop usb power adapter watt compatible work"
+ },
+ {
+  "id": "KB-10",
+  "title": "Headphones and Bluetooth compatibility",
+  "text": "Brightwave wireless headphones use Bluetooth 5.3 and work with iPhone, Android, Windows and Mac. Multipoint lets you connect two devices at once. Noise cancelling can be adjusted in the free Brightwave app. They do not support aptX on iPhone, as iPhones do not offer aptX.",
+  "keywords": "headphones earbuds bluetooth pair pairing iphone android compatible work"
+ },
+ {
+  "id": "KB-11",
+  "title": "Cancelling or changing an order",
+  "text": "You can cancel or change an order within 1 hour of placing it from My Orders. After that the order may already be packed; you can refuse delivery or return it within 30 days instead.",
+  "keywords": "cancel change modify edit order address"
+ },
+ {
+  "id": "KB-12",
+  "title": "Contacting a person",
+  "text": "Our support team is available Monday to Friday, 9 am to 6 pm. If the assistant cannot answer your question, leave your email and a team member will reply within one business day.",
+  "keywords": "human person agent staff support contact email phone talk speak hours"
+ }
+]
