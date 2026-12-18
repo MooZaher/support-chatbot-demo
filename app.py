@@ -7,7 +7,7 @@ Cost controls (all set with environment variables, see README):
   matching help article directly (still useful, costs nothing).
 - Questions are capped at MAX_INPUT_CHARS and answers at MAX_ANSWER_TOKENS.
 """
-import json, math, os, re, time
+import json, math, os, re, threading, time, urllib.parse, urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -20,7 +20,7 @@ BASE = Path(__file__).parent
 KB = json.loads((BASE / "kb.json").read_text(encoding="utf-8"))
 KB_BY_ID = {a["id"]: a for a in KB}
 
-MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+MODEL = os.getenv("OPENAI_MODEL", "gpt-4.1-nano")
 MAX_PER_VISITOR = int(os.getenv("MAX_PER_VISITOR", "15"))
 DAILY_AI_CAP = int(os.getenv("DAILY_AI_CAP", "300"))
 MAX_INPUT_CHARS = int(os.getenv("MAX_INPUT_CHARS", "300"))
@@ -69,10 +69,27 @@ def search(query, k=3):
 usage = {"day": time.strftime("%Y-%m-%d"), "ai_calls": 0, "visitors": defaultdict(int)}
 leads = []  # demo only: kept in memory, never stored to disk or sent anywhere
 
+# ---------- owner alerts (Telegram; optional, only if both env vars are set) ----------
+TG_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
+TG_CHAT = os.getenv("TELEGRAM_CHAT_ID", "")
+alerted = set()  # visitors already announced today
+
+def _send_tg(text):
+    try:
+        data = urllib.parse.urlencode({"chat_id": TG_CHAT, "text": text[:3500]}).encode()
+        urllib.request.urlopen(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", data=data, timeout=8)
+    except Exception as e:
+        print(f"[ALERT ERROR] {e}", flush=True)
+
+def alert_owner(text):
+    if TG_TOKEN and TG_CHAT:
+        threading.Thread(target=_send_tg, args=(text,), daemon=True).start()  # never slows the visitor
+
 def roll_day():
     today = time.strftime("%Y-%m-%d")
     if usage["day"] != today:
         usage.update(day=today, ai_calls=0, visitors=defaultdict(int))
+        alerted.clear()
 
 def visitor_key(req: Request, vid: str):
     ip = (req.headers.get("x-forwarded-for") or (req.client.host if req.client else "?")).split(",")[0].strip()
@@ -97,7 +114,7 @@ def ai_answer(question, hits, history):
         if h.get("role") in ("user", "assistant") and isinstance(h.get("content"), str):
             msgs.append({"role": h["role"], "content": h["content"][:400]})
     msgs.append({"role": "user", "content": f"Help articles:\n{articles}\n\n<question>{question}</question>"})
-    r = client.chat.completions.create(model=MODEL, messages=msgs, max_tokens=MAX_ANSWER_TOKENS, temperature=0.1)
+    r = client.chat.completions.create(model=MODEL, messages=msgs, max_completion_tokens=MAX_ANSWER_TOKENS)
     text = (r.choices[0].message.content or "").strip()
     if "NO_ANSWER" in text:
         return None, []
@@ -135,7 +152,8 @@ def home():
 
 @app.get("/health")
 def health():
-    return {"ok": True}
+    return {"ok": True, "model": MODEL, "ai_key_set": bool(os.getenv("OPENAI_API_KEY")),
+            "ai_calls_today": usage["ai_calls"], "daily_ai_cap": DAILY_AI_CAP}
 
 @app.get("/api/limits")
 def limits(req: Request, visitor_id: str = ""):
@@ -155,6 +173,12 @@ def ask(body: Ask, req: Request):
                 "sources": [], "mode": "limit", "left": 0}
     usage["visitors"][key] += 1
     left = MAX_PER_VISITOR - usage["visitors"][key]
+    n = usage["visitors"][key]
+    if key not in alerted:
+        alerted.add(key)
+        alert_owner(f"🟢 New visitor on your support bot demo ({len(alerted)} today)\nFirst question: {q}")
+    elif n in (5, 10, MAX_PER_VISITOR):
+        alert_owner(f"🔥 A visitor has now asked {n} questions. Latest: {q}")
     hits = search(q)
     if not hits or hits[0][0] < MIN_SCORE:  # off-topic: stopped before any AI call
         return {"answer": FALLBACK, "sources": [], "mode": "out_of_scope", "ask_email": True, "left": left}
@@ -163,7 +187,8 @@ def ask(body: Ask, req: Request):
         usage["ai_calls"] += 1
         try:
             answer, cited = ai_answer(q, hits, body.history)
-        except Exception:
+        except Exception as e:
+            print(f"[AI ERROR] {type(e).__name__}: {e}", flush=True)  # shows in Render > Logs
             answer, cited, mode = None, [], "quote"
             answer, cited = quote_answer(hits)
         if answer is None and mode == "ai":
